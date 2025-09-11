@@ -44,7 +44,7 @@ func TestAddGetDelete(t *testing.T) {
 	// добавьте новую посылку в БД, убедитесь в отсутствии ошибки и наличии идентификатора
 	addedParcelNumber, err := store.Add(parcel)
 	require.NoError(t, err)
-	assert.NotEmpty(t, addedParcelNumber)
+	require.NotEmpty(t, addedParcelNumber)
 
 	// get
 	// получите только что добавленную посылку, убедитесь в отсутствии ошибки
@@ -52,6 +52,7 @@ func TestAddGetDelete(t *testing.T) {
 	addedParsel, err := store.Get(addedParcelNumber)
 	require.NoError(t, err)
 
+	assert.Equal(t, addedParcelNumber, addedParsel.Number)
 	assert.Equal(t, parcel.Client, addedParsel.Client)
 	assert.Equal(t, parcel.Status, addedParsel.Status)
 	assert.Equal(t, parcel.Address, addedParsel.Address)
@@ -64,8 +65,8 @@ func TestAddGetDelete(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = store.Get(addedParcelNumber)
-	require.Error(t, err)
-	require.ErrorIs(t, err, sql.ErrNoRows)
+	assert.Error(t, err)
+	assert.ErrorIs(t, err, sql.ErrNoRows)
 }
 
 // TestSetAddress проверяет обновление адреса
@@ -82,7 +83,7 @@ func TestSetAddress(t *testing.T) {
 	// добавьте новую посылку в БД, убедитесь в отсутствии ошибки и наличии идентификатора
 	addedParcelNumber, err := store.Add(parcel)
 	require.NoError(t, err)
-	assert.NotEmpty(t, addedParcelNumber)
+	require.NotEmpty(t, addedParcelNumber)
 
 	// set address
 	// обновите адрес, убедитесь в отсутствии ошибки
@@ -111,7 +112,7 @@ func TestSetStatus(t *testing.T) {
 	// добавьте новую посылку в БД, убедитесь в отсутствии ошибки и наличии идентификатора
 	addedParcelNumber, err := store.Add(parcel)
 	require.NoError(t, err)
-	assert.NotEmpty(t, addedParcelNumber)
+	require.NotEmpty(t, addedParcelNumber)
 
 	// set status
 	// обновите статус, убедитесь в отсутствии ошибки
@@ -152,7 +153,7 @@ func TestGetByClient(t *testing.T) {
 		// добавьте новую посылку в БД, убедитесь в отсутствии ошибки и наличии идентификатора
 		addedParcelNumber, err := store.Add(parcels[i])
 		require.NoError(t, err)
-		assert.NotEmpty(t, addedParcelNumber)
+		require.NotEmpty(t, addedParcelNumber)
 
 		// обновляем идентификатор добавленной у посылки
 		parcels[i].Number = addedParcelNumber
@@ -163,8 +164,10 @@ func TestGetByClient(t *testing.T) {
 
 	// get by client
 	// получите список посылок по идентификатору клиента, сохранённого в переменной client
+	// убедитесь, что количество полученных посылок совпадает с количеством добавленных
 	parselsByClient, err := store.GetByClient(client)
 	require.NoError(t, err)
+	assert.Len(t, parselsByClient, len(parcels))
 
 	// check
 	for _, parcel := range parselsByClient {
@@ -172,7 +175,7 @@ func TestGetByClient(t *testing.T) {
 		// убедитесь, что все посылки из storedParcels есть в parcelMap
 		// убедитесь, что значения полей полученных посылок заполнены верно
 		expected, ok := parcelMap[parcel.Number]
-		require.True(t, ok)
+		assert.True(t, ok)
 
 		assert.Equal(t, expected, parcel)
 	}
